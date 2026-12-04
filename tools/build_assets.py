@@ -137,7 +137,7 @@ def text_w(s, size):
 # ---------------------------------------------------------------- hero
 
 
-def encrypted_lines(t, x, y, family=MONO):
+def encrypted_lines(t, x, y, family=MONO, size=17):
     """Frame-by-frame copy of the portfolio's decrypting tagline, driven by CSS only
     (GitHub shows SVGs as images, so no JavaScript runs)."""
     rnd = random.Random(7)
@@ -160,7 +160,7 @@ def encrypted_lines(t, x, y, family=MONO):
                    f'<tspan fill="{t["text3"]}">{escape(enc)}</tspan></text>')
     css.append("  @media (prefers-reduced-motion:reduce){.tl text{animation:none!important} .tl .still{opacity:1}}")
     still = f'<text class="still" x="{x}" y="{y}" fill="{t["text"]}">{escape(LINES[0])}</text>'
-    group = (f'<g class="tl" font-family="{family}" font-size="17" style="white-space:pre" aria-hidden="true">'
+    group = (f'<g class="tl" font-family="{family}" font-size="{size}" style="white-space:pre" aria-hidden="true">'
              + still + "".join(els) + "</g>")
     css_text = "\n".join(css).replace("{", "{{").replace("}", "}}")
     return group, css_text.replace("{{", "{").replace("}}", "}")
@@ -169,8 +169,9 @@ def encrypted_lines(t, x, y, family=MONO):
 def hero(t):
     # Proportions measured from the portfolio's hero <h1> (globals.css: .hero h1, .hello,
     # .role-lead, mark, em), expressed in units of the h1 font size F.
-    w, h = 1000, 460
-    F, x0, top = 100, 54, 110
+    w, h = 1000, 440
+    F, x0, top = 76, 56, 136
+    status_y = top - 38
     hs, hm, hf = "'H Sans', " + SANS, "'H Mono', " + MONO, "'H Serif', " + SERIF
     photo = b64("portrait.jpg", "image/jpeg")
     mono_chars = GLYPHS + "".join(LINES) + f"↓ explore my work below@{HANDLE}"
@@ -178,7 +179,7 @@ def hero(t):
              + font_face("H Sans Text", "InstrumentSans.woff2", "Available for work", wght=400)
              + font_face("H Serif", "InstrumentSerif-Italic.woff2", "Iqbal" + ROLE)
              + font_face("H Mono", "IBMPlexMono-Regular.woff2", mono_chars))
-    lines, line_css = encrypted_lines(t, x0 + 2, top + round(2.569 * F * 1.0), family=hm)
+    lines, line_css = encrypted_lines(t, x0 + 1, top + round(2.569 * F), family=hm, size=16)
 
     hello_y = top + 0.559 * F
     role_y = top + 1.637 * F
@@ -218,8 +219,8 @@ def hero(t):
 <rect width="{w}" height="{h}" rx="24" fill="url(#dots)" opacity=".55"/>
 <rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="23.5" fill="none" stroke="{t["line"]}"/>
 
-<circle cx="{x0 + 4}" cy="78" r="3.5" fill="{t["text2"]}"/>
-<text x="{x0 + 18}" y="83" font-family="'H Sans Text', {SANS}" font-size="15" fill="{t["text2"]}">Available for work</text>
+<circle cx="{x0 + 4}" cy="{status_y - 5}" r="3.5" fill="{t["text2"]}"/>
+<text x="{x0 + 18}" y="{status_y}" font-family="'H Sans Text', {SANS}" font-size="15" fill="{t["text2"]}">Available for work</text>
 
 <text x="{x0}" y="{hello_y:.1f}" font-family="{hs}" font-size="{0.6 * F}" font-weight="500" fill="{t["text"]}" letter-spacing="{-0.04 * 0.6 * F:.2f}">Hello, I'm <tspan font-family="{hf}" font-size="{0.672 * F:.1f}" font-weight="400" letter-spacing="{-0.01 * 0.672 * F:.2f}" fill="{t["text2"]}">Iqbal</tspan></text>
 <text x="{x0}" y="{role_y:.1f}" font-family="{hs}" font-size="{0.6 * F}" font-weight="500" fill="{t["text"]}" letter-spacing="{-0.04 * 0.6 * F:.2f}">Your</text>
@@ -227,8 +228,8 @@ def hero(t):
 <text x="{x0 + 1.449 * F:.1f}" y="{role_y:.1f}" font-family="{hf}" font-size="{em:.1f}" letter-spacing="{-0.02 * em:.2f}" fill="#121210">{ROLE}</text>
 {lines}
 
-<text x="{x0}" y="424" font-family="{hm}" font-size="13" fill="{t["text3"]}">↓ explore my work below</text>
-<text x="944" y="424" text-anchor="end" font-family="{hm}" font-size="13" fill="{t["text3"]}">@{HANDLE}</text>
+<text x="{x0}" y="404" font-family="{hm}" font-size="13" fill="{t["text3"]}">↓ explore my work below</text>
+<text x="944" y="404" text-anchor="end" font-family="{hm}" font-size="13" fill="{t["text3"]}">@{HANDLE}</text>
 
 <g class="float">
 <rect x="696" y="44" width="260" height="323" rx="21" fill="{t["surface"]}" stroke="{t["line2"]}"/>
@@ -344,7 +345,7 @@ def button(label, file=None):
 def main():
     OUT.mkdir(exist_ok=True)
     for mode, t in THEMES.items():
-        write(f"hero-title-{mode}.svg", hero(t))
+        write(f"hero-main-{mode}.svg", hero(t))
         write(f"work-{mode}.svg", heading(t, "01", "Selected work", "Things I’ve", "designed & shipped"))
         write(f"stack-{mode}.svg", stack(t))
         write(f"contact-{mode}.svg", contact(t))
