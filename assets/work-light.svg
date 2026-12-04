@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 120" width="1000" height="120" role="img" aria-label="Selected work. Things I’ve designed &amp; shipped"><title>Selected work. Things I’ve designed &amp; shipped</title>
+<rect width="1000" height="120" fill="#f3f1ec" rx="18"/>
+<text x="24" y="42" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#686660">01 — Selected work</text>
+<line x1="24" y1="58" x2="976" y2="58" stroke="#dcd8cf"/>
+<text x="24" y="100" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="32" font-weight="600" fill="#161614" letter-spacing="-.6">Things I’ve <tspan font-family="'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif" font-style="italic" font-weight="400">designed &amp; shipped</tspan></text>
+</svg>
