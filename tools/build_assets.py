@@ -45,15 +45,23 @@ PROJECTS = [
         "image": "dyp.jpg",
     },
     {
-        "slug": "nomad-archive",
+        "slug": "halal-properti",
         "n": "02",
+        "title": "Halal Properti",
+        "desc": ["Sharia property sales in Pekanbaru: pick an open lot", "from an interactive siteplan. No bank, no interest."],
+        "tags": ["Next.js", "Siteplan"],
+        "image": "halal-properti.jpg",
+    },
+    {
+        "slug": "nomad-archive",
+        "n": "03",
         "title": "Nomad Archive",
         "desc": ["A digital archive for stories, places,", "and visual memories."],
         "tags": ["React", "Motion"],
     },
     {
         "slug": "ruang-rasa",
-        "n": "03",
+        "n": "04",
         "title": "Ruang Rasa",
         "desc": ["Warm editorial identity and web presence", "for a local culinary brand."],
         "tags": ["UI/UX", "Branding"],
@@ -349,7 +357,7 @@ def main():
         write(f"stack-{mode}.svg", stack(t))
         write(f"contact-{mode}.svg", contact(t))
         for p in PROJECTS:
-            write(f"card-{p['slug']}-{mode}.svg", card(t, p))
+            write(f"project-{p['slug']}-{mode}.svg", card(t, p))
     write("button-cal.svg", button("Book a call ↗"))
     print("built", len(list(OUT.glob("*.svg"))), "files")
 

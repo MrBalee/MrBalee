@@ -21,10 +21,11 @@
 </p>
 
 <p align="center">
-  <a href="https://mainoffice-olive.vercel.app/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-dyp-dark.svg"><img alt="Dashboard Kesra PT. DYP: an employee portal for family protection claims and supporting document management." src="assets/card-dyp-light.svg" width="49%"></picture></a>
-  <a href="https://cal.com/codewithbale/30min"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-nomad-archive-dark.svg"><img alt="Nomad Archive: a digital archive for stories, places, and visual memories." src="assets/card-nomad-archive-light.svg" width="49%"></picture></a>
+  <a href="https://mainoffice-olive.vercel.app/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/project-dyp-dark.svg"><img alt="Dashboard Kesra PT. DYP: an employee portal for family protection claims and supporting document management." src="assets/project-dyp-light.svg" width="49%"></picture></a>
+  <a href="https://halalproperti.vercel.app/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/project-halal-properti-dark.svg"><img alt="Halal Properti: a sales site for sharia property in Pekanbaru. Buyers pick an open lot from an interactive siteplan with its size and price, then book a site survey over WhatsApp. No bank, no interest." src="assets/project-halal-properti-light.svg" width="49%"></picture></a>
   <br>
-  <a href="https://cal.com/codewithbale/30min"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-ruang-rasa-dark.svg"><img alt="Ruang Rasa: warm editorial identity and web presence for a local culinary brand." src="assets/card-ruang-rasa-light.svg" width="49%"></picture></a>
+  <a href="https://cal.com/codewithbale/30min"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/project-nomad-archive-dark.svg"><img alt="Nomad Archive: a digital archive for stories, places, and visual memories." src="assets/project-nomad-archive-light.svg" width="49%"></picture></a>
+  <a href="https://cal.com/codewithbale/30min"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/project-ruang-rasa-dark.svg"><img alt="Ruang Rasa: warm editorial identity and web presence for a local culinary brand." src="assets/project-ruang-rasa-light.svg" width="49%"></picture></a>
 </p>
 
 <br>
