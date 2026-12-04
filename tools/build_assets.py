@@ -255,7 +255,6 @@ def main():
         write(f"contact-{mode}.svg", contact(t))
         for p in PROJECTS:
             write(f"card-{p['slug']}-{mode}.svg", card(t, p))
-    write("button-portfolio.svg", button("Portfolio ↗"))
     write("button-cal.svg", button("Book a call ↗"))
     print("built", len(list(OUT.glob("*.svg"))), "files")
 

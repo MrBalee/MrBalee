@@ -1,16 +1,13 @@
 <!-- The images in assets/ are built by tools/build_assets.py. Edit the data there and re-run it. -->
 
 <p>
-<a href="PORTFOLIO_URL">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
     <img alt="Muhammad Iqbal. Your AI Engineer. I craft digital experiences. I turn ideas into working solutions." src="assets/hero-light.svg" width="100%">
   </picture>
-</a>
 </p>
 
 <p align="center">
-  <a href="PORTFOLIO_URL"><img alt="Portfolio" src="assets/button-portfolio.svg" height="36"></a>&nbsp;
   <a href="https://cal.com/codewithbale/30min"><img alt="Book a call" src="assets/button-cal.svg" height="36"></a>
 </p>
 
