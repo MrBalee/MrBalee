@@ -118,11 +118,9 @@ def hero(t):
   .blink{{animation:b 1.1s steps(1) infinite}} @keyframes b{{50%{{opacity:0}}}}
   .float{{animation:f 6s ease-in-out infinite;transform-box:view-box;transform-origin:826px 205px}}
   @keyframes f{{0%,100%{{transform:translateY(0) rotate(-.6deg)}}50%{{transform:translateY(-9px) rotate(.6deg)}}}}
-  .shadow{{animation:s 6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}}
-  @keyframes s{{0%,100%{{transform:scaleX(1);opacity:.5}}50%{{transform:scaleX(.82);opacity:.28}}}}
-  @media (prefers-reduced-motion:reduce){{.blink,.float,.shadow{{animation:none}}}}
+  @media (prefers-reduced-motion:reduce){{.blink,.float{{animation:none}}}}
 </style>
-<defs><filter id="blur" x="-20%" y="-200%" width="140%" height="500%"><feGaussianBlur stdDeviation="5"/></filter><clipPath id="ph"><rect x="700" y="48" width="252" height="315" rx="18"/></clipPath>
+<defs><clipPath id="ph"><rect x="700" y="48" width="252" height="315" rx="18"/></clipPath>
 <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="{t["line2"]}"/></pattern></defs>
 <rect width="{w}" height="{h}" rx="24" fill="{t["bg"]}"/>
 <rect width="{w}" height="{h}" rx="24" fill="url(#dots)" opacity=".55"/>
@@ -141,7 +139,6 @@ def hero(t):
 <text x="56" y="404" font-family="{MONO}" font-size="13" fill="{t["text3"]}">↓ explore my work below</text>
 <text x="944" y="404" text-anchor="end" font-family="{MONO}" font-size="13" fill="{t["text3"]}">@{HANDLE}</text>
 
-<ellipse class="shadow" cx="826" cy="384" rx="112" ry="6" fill="{t["text"]}" opacity=".5" filter="url(#blur)"/>
 <g class="float">
 <rect x="696" y="44" width="260" height="323" rx="21" fill="{t["surface"]}" stroke="{t["line2"]}"/>
 <image href="{photo}" x="700" y="48" width="252" height="315" preserveAspectRatio="xMidYMid slice" clip-path="url(#ph)"/>
