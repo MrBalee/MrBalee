@@ -3,6 +3,7 @@
     python3 tools/build_assets.py
 """
 import base64
+import random
 import re
 from pathlib import Path
 from xml.sax.saxutils import escape
@@ -16,10 +17,16 @@ OUT = ROOT / "assets"
 NAME = "Muhammad Iqbal"
 HANDLE = "codewithbale"
 ROLE = "AI Engineer"
+# Same taglines and timing as the portfolio hero (EncryptedLines in src/app/page.tsx).
 LINES = [
+    "Hello fellas! I'm here to help you.",
     "I craft digital experiences.",
     "I turn ideas into working solutions.",
+    "Let's grow your business together.",
 ]
+GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()_+-={}[];:<>?/"
+REVEAL_MS = 42
+HOLD_MS = 2400
 ABOUT = "I build apps your team can keep running after I hand them over."
 LOCATION = "Indonesia"
 
@@ -105,20 +112,46 @@ def text_w(s, size):
 # ---------------------------------------------------------------- hero
 
 
+def encrypted_lines(t, x, y):
+    """Frame-by-frame copy of the portfolio's decrypting tagline, driven by CSS only
+    (GitHub shows SVGs as images, so no JavaScript runs)."""
+    rnd = random.Random(7)
+    frames = []  # (decrypted, encrypted, duration_ms)
+    for line in LINES:
+        frames.append(("", "", REVEAL_MS))
+        for n in range(1, len(line) + 1):
+            noise = "".join(c if c == " " else rnd.choice(GLYPHS) for c in line[n:])
+            frames.append((line[:n], noise, REVEAL_MS if n < len(line) else HOLD_MS + REVEAL_MS))
+    total = sum(d for *_, d in frames)
+    css = [f"  .tl text{{opacity:0;animation:{total}ms step-end infinite}} .tl .still{{animation:none}}"]
+    els, start = [], 0
+    for i, (dec, enc, d) in enumerate(frames):
+        a, b = start / total * 100, (start + d) / total * 100
+        start += d
+        if not dec and not enc:
+            continue
+        css.append(f"  @keyframes t{i}{{0%{{opacity:0}}{a:.3f}%{{opacity:1}}{b:.3f}%{{opacity:0}}}} .tl .t{i}{{animation-name:t{i}}}")
+        els.append(f'<text class="t{i}" x="{x}" y="{y}"><tspan fill="{t["text"]}">{escape(dec)}</tspan>'
+                   f'<tspan fill="{t["text3"]}">{escape(enc)}</tspan></text>')
+    css.append("  @media (prefers-reduced-motion:reduce){.tl text{animation:none!important} .tl .still{opacity:1}}")
+    still = f'<text class="still" x="{x}" y="{y}" fill="{t["text"]}">{escape(LINES[0])}</text>'
+    group = (f'<g class="tl" font-family="{MONO}" font-size="17" style="white-space:pre" aria-hidden="true">'
+             + still + "".join(els) + "</g>")
+    css_text = "\n".join(css).replace("{", "{{").replace("}", "}}")
+    return group, css_text.replace("{{", "{").replace("}}", "}")
+
+
 def hero(t):
     w, h = 1000, 440
     photo = b64("portrait.jpg", "image/jpeg")
-    lines = "".join(
-        f'<text x="56" y="{318 + i * 30}" font-family="{MONO}" font-size="17" fill="{t["text2"]}">'
-        f'<tspan fill="{t["text3"]}">› </tspan>{escape(s)}</text>'
-        for i, s in enumerate(LINES))
+    lines, line_css = encrypted_lines(t, 56, 322)
     role_x, role_w = 196, 300
     body = f"""
 <style>
-  .blink{{animation:b 1.1s steps(1) infinite}} @keyframes b{{50%{{opacity:0}}}}
   .float{{animation:f 6s ease-in-out infinite;transform-box:view-box;transform-origin:826px 205px}}
   @keyframes f{{0%,100%{{transform:translateY(0) rotate(-.6deg)}}50%{{transform:translateY(-9px) rotate(.6deg)}}}}
-  @media (prefers-reduced-motion:reduce){{.blink,.float{{animation:none}}}}
+{line_css}
+  @media (prefers-reduced-motion:reduce){{.float{{animation:none}}}}
 </style>
 <defs><clipPath id="ph"><rect x="700" y="48" width="252" height="315" rx="18"/></clipPath>
 <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="{t["line2"]}"/></pattern></defs>
@@ -134,7 +167,6 @@ def hero(t):
 <text x="54" y="246" font-family="{SANS}" font-size="58" font-weight="600" fill="{t["text"]}" letter-spacing="-1.5">Your</text>
 <text x="{role_x}" y="246" textLength="{role_w}" lengthAdjust="spacingAndGlyphs" font-family="{SERIF}" font-size="58" font-style="italic" fill="{t["markink"]}">{ROLE}</text>
 {lines}
-<rect class="blink" x="{56 + text_w('› ' + LINES[-1], 17) * 1.07}" y="{318 + (len(LINES) - 1) * 30 - 14}" width="9" height="18" fill="{t["text2"]}"/>
 
 <text x="56" y="404" font-family="{MONO}" font-size="13" fill="{t["text3"]}">↓ explore my work below</text>
 <text x="944" y="404" text-anchor="end" font-family="{MONO}" font-size="13" fill="{t["text3"]}">@{HANDLE}</text>
@@ -253,7 +285,7 @@ def button(label, file=None):
 def main():
     OUT.mkdir(exist_ok=True)
     for mode, t in THEMES.items():
-        write(f"hero-photo-{mode}.svg", hero(t))
+        write(f"hero-tagline-{mode}.svg", hero(t))
         write(f"work-{mode}.svg", heading(t, "01", "Selected work", "Things I’ve", "designed & shipped"))
         write(f"stack-{mode}.svg", stack(t))
         write(f"contact-{mode}.svg", contact(t))
