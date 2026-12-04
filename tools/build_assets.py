@@ -253,7 +253,7 @@ def button(label, file=None):
 def main():
     OUT.mkdir(exist_ok=True)
     for mode, t in THEMES.items():
-        write(f"hero-{mode}.svg", hero(t))
+        write(f"hero-photo-{mode}.svg", hero(t))
         write(f"work-{mode}.svg", heading(t, "01", "Selected work", "Things I’ve", "designed & shipped"))
         write(f"stack-{mode}.svg", stack(t))
         write(f"contact-{mode}.svg", contact(t))
