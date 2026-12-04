@@ -174,7 +174,7 @@ def hero(t):
     status_y = top - 38
     hs, hm, hf = "'H Sans', " + SANS, "'H Mono', " + MONO, "'H Serif', " + SERIF
     photo = b64("portrait.jpg", "image/jpeg")
-    mono_chars = GLYPHS + "".join(LINES) + f"↓ explore my work below@{HANDLE}"
+    mono_chars = GLYPHS + "".join(LINES) + f"@{HANDLE}"
     fonts = (font_face("H Sans", "InstrumentSans.woff2", "Hello, I'm Your", wght=500)
              + font_face("H Sans Text", "InstrumentSans.woff2", "Available for work", wght=400)
              + font_face("H Serif", "InstrumentSerif-Italic.woff2", "Iqbal" + ROLE)
@@ -228,7 +228,6 @@ def hero(t):
 <text x="{x0 + 1.449 * F:.1f}" y="{role_y:.1f}" font-family="{hf}" font-size="{em:.1f}" letter-spacing="{-0.02 * em:.2f}" fill="#121210">{ROLE}</text>
 {lines}
 
-<text x="{x0}" y="404" font-family="{hm}" font-size="13" fill="{t["text3"]}">↓ explore my work below</text>
 <text x="944" y="404" text-anchor="end" font-family="{hm}" font-size="13" fill="{t["text3"]}">@{HANDLE}</text>
 
 <g class="float">
@@ -345,7 +344,7 @@ def button(label, file=None):
 def main():
     OUT.mkdir(exist_ok=True)
     for mode, t in THEMES.items():
-        write(f"hero-main-{mode}.svg", hero(t))
+        write(f"hero-intro-{mode}.svg", hero(t))
         write(f"work-{mode}.svg", heading(t, "01", "Selected work", "Things I’ve", "designed & shipped"))
         write(f"stack-{mode}.svg", stack(t))
         write(f"contact-{mode}.svg", contact(t))
