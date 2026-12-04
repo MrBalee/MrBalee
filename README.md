@@ -2,8 +2,8 @@
 
 <p>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/hero-tagline-dark.svg">
-    <img alt="Muhammad Iqbal. Your AI Engineer. Hello fellas! I'm here to help you. I craft digital experiences. I turn ideas into working solutions. Let's grow your business together." src="assets/hero-tagline-light.svg" width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/hero-title-dark.svg">
+    <img alt="Muhammad Iqbal. Your AI Engineer. Hello fellas! I'm here to help you. I craft digital experiences. I turn ideas into working solutions. Let's grow your business together." src="assets/hero-title-light.svg" width="100%">
   </picture>
 </p>
 

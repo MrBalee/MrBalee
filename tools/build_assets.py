@@ -1,8 +1,13 @@
 """Builds the SVG images in ../assets. Edit the data below, then run:
 
     python3 tools/build_assets.py
+
+Needs fontTools and brotli (pip install fonttools brotli): the hero embeds subsets of
+the portfolio's fonts (Instrument Sans, Instrument Serif, IBM Plex Mono, all SIL OFL)
+so it renders the same everywhere.
 """
 import base64
+import io
 import random
 import re
 from pathlib import Path
@@ -104,6 +109,26 @@ def icon(file, x, y, size, color):
     return (f'<svg x="{x}" y="{y}" width="{size}" height="{size}" viewBox="{vb}" fill="{color}">{inner}</svg>')
 
 
+def font_face(family, file, chars, wght=None):
+    from fontTools.ttLib import TTFont
+    from fontTools.subset import Subsetter, Options
+    font = TTFont(SRC / "fonts" / file)
+    if wght and "fvar" in font:
+        from fontTools.varLib.instancer import instantiateVariableFont
+        font = instantiateVariableFont(font, {"wght": wght})
+    opts = Options()
+    opts.flavor = "woff2"
+    opts.layout_features = ["kern", "liga"]
+    sub = Subsetter(opts)
+    sub.populate(text="".join(sorted(set(chars))))
+    sub.subset(font)
+    font.flavor = "woff2"
+    buf = io.BytesIO()
+    font.save(buf)
+    data = base64.b64encode(buf.getvalue()).decode()
+    return f"@font-face{{font-family:'{family}';src:url(data:font/woff2;base64,{data}) format('woff2')}}"
+
+
 def text_w(s, size):
     # rough width estimate for system sans
     return len(s) * size * 0.56
@@ -112,7 +137,7 @@ def text_w(s, size):
 # ---------------------------------------------------------------- hero
 
 
-def encrypted_lines(t, x, y):
+def encrypted_lines(t, x, y, family=MONO):
     """Frame-by-frame copy of the portfolio's decrypting tagline, driven by CSS only
     (GitHub shows SVGs as images, so no JavaScript runs)."""
     rnd = random.Random(7)
@@ -135,41 +160,75 @@ def encrypted_lines(t, x, y):
                    f'<tspan fill="{t["text3"]}">{escape(enc)}</tspan></text>')
     css.append("  @media (prefers-reduced-motion:reduce){.tl text{animation:none!important} .tl .still{opacity:1}}")
     still = f'<text class="still" x="{x}" y="{y}" fill="{t["text"]}">{escape(LINES[0])}</text>'
-    group = (f'<g class="tl" font-family="{MONO}" font-size="17" style="white-space:pre" aria-hidden="true">'
+    group = (f'<g class="tl" font-family="{family}" font-size="17" style="white-space:pre" aria-hidden="true">'
              + still + "".join(els) + "</g>")
     css_text = "\n".join(css).replace("{", "{{").replace("}", "}}")
     return group, css_text.replace("{{", "{").replace("}}", "}")
 
 
 def hero(t):
-    w, h = 1000, 440
+    # Proportions measured from the portfolio's hero <h1> (globals.css: .hero h1, .hello,
+    # .role-lead, mark, em), expressed in units of the h1 font size F.
+    w, h = 1000, 460
+    F, x0, top = 100, 54, 110
+    hs, hm, hf = "'H Sans', " + SANS, "'H Mono', " + MONO, "'H Serif', " + SERIF
     photo = b64("portrait.jpg", "image/jpeg")
-    lines, line_css = encrypted_lines(t, 56, 322)
-    role_x, role_w = 196, 300
+    mono_chars = GLYPHS + "".join(LINES) + f"↓ explore my work below@{HANDLE}"
+    fonts = (font_face("H Sans", "InstrumentSans.woff2", "Hello, I'm Your", wght=500)
+             + font_face("H Sans Text", "InstrumentSans.woff2", "Available for work", wght=400)
+             + font_face("H Serif", "InstrumentSerif-Italic.woff2", "Iqbal" + ROLE)
+             + font_face("H Mono", "IBMPlexMono-Regular.woff2", mono_chars))
+    lines, line_css = encrypted_lines(t, x0 + 2, top + round(2.569 * F * 1.0), family=hm)
+
+    hello_y = top + 0.559 * F
+    role_y = top + 1.637 * F
+    mark_x, mark_w = x0 + 1.349 * F, 4.450 * F
+    mark_top, mark_h = top + 0.667 * F, 1.223 * F
+    bg_h = mark_h * 0.82
+    bg_y = mark_top + (mark_h - bg_h) * 0.62
+    em = 1.1 * F
+    # 100deg CSS gradient: direction vector (sin 100°, -cos 100°)
+    import math
+    dx, dy = math.sin(math.radians(100)), -math.cos(math.radians(100))
+    cx, cy = mark_x + mark_w / 2, bg_y + bg_h / 2
+    half = (abs(mark_w * dx) + abs(bg_h * dy)) / 2
+    gx1, gy1, gx2, gy2 = cx - dx * half, cy - dy * half, cx + dx * half, cy + dy * half
+    L = 2 * half
+    s1, s2 = 0.08 * em / L, 0.14 * em / L
+    r1, r2, r3, r4 = 0.12 * em, 0.30 * em, 0.16 * em, 0.26 * em  # tl, tr, br, bl
+    mx, my, mw, mh = mark_x, mark_top, mark_w, mark_h
+    clip = (f"M{mx + r1},{my} H{mx + mw - r2} Q{mx + mw},{my} {mx + mw},{my + r2} V{my + mh - r3} "
+            f"Q{mx + mw},{my + mh} {mx + mw - r3},{my + mh} H{mx + r4} Q{mx},{my + mh} {mx},{my + mh - r4} "
+            f"V{my + r1} Q{mx},{my} {mx + r1},{my} Z")
     body = f"""
 <style>
+  {fonts}
   .float{{animation:f 6s ease-in-out infinite;transform-box:view-box;transform-origin:826px 205px}}
   @keyframes f{{0%,100%{{transform:translateY(0) rotate(-.6deg)}}50%{{transform:translateY(-9px) rotate(.6deg)}}}}
 {line_css}
   @media (prefers-reduced-motion:reduce){{.float{{animation:none}}}}
 </style>
 <defs><clipPath id="ph"><rect x="700" y="48" width="252" height="315" rx="18"/></clipPath>
+<clipPath id="mk"><path d="{clip}"/></clipPath>
+<linearGradient id="hl" gradientUnits="userSpaceOnUse" x1="{gx1:.2f}" y1="{gy1:.2f}" x2="{gx2:.2f}" y2="{gy2:.2f}">
+<stop offset="{s1:.4f}" stop-color="{t["mark"]}" stop-opacity="0"/><stop offset="{s2:.4f}" stop-color="{t["mark"]}"/>
+<stop offset="{1 - s2:.4f}" stop-color="{t["mark"]}"/><stop offset="{1 - s1:.4f}" stop-color="{t["mark"]}" stop-opacity="0"/></linearGradient>
 <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="{t["line2"]}"/></pattern></defs>
 <rect width="{w}" height="{h}" rx="24" fill="{t["bg"]}"/>
 <rect width="{w}" height="{h}" rx="24" fill="url(#dots)" opacity=".55"/>
 <rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="23.5" fill="none" stroke="{t["line"]}"/>
 
-<circle cx="62" cy="78" r="5" fill="{t["mark"]}"/>
-<text x="76" y="83" font-family="{MONO}" font-size="14" fill="{t["text2"]}">Available for work · {LOCATION}</text>
+<circle cx="{x0 + 4}" cy="78" r="3.5" fill="{t["text2"]}"/>
+<text x="{x0 + 18}" y="83" font-family="'H Sans Text', {SANS}" font-size="15" fill="{t["text2"]}">Available for work</text>
 
-<text x="54" y="166" font-family="{SANS}" font-size="58" font-weight="600" fill="{t["text"]}" letter-spacing="-1.5">Hello, I’m <tspan font-family="{SERIF}" font-style="italic" font-weight="400">Iqbal</tspan></text>
-<rect x="{role_x - 10}" y="196" width="{role_w + 22}" height="64" rx="6" fill="{t["mark"]}"/>
-<text x="54" y="246" font-family="{SANS}" font-size="58" font-weight="600" fill="{t["text"]}" letter-spacing="-1.5">Your</text>
-<text x="{role_x}" y="246" textLength="{role_w}" lengthAdjust="spacingAndGlyphs" font-family="{SERIF}" font-size="58" font-style="italic" fill="{t["markink"]}">{ROLE}</text>
+<text x="{x0}" y="{hello_y:.1f}" font-family="{hs}" font-size="{0.6 * F}" font-weight="500" fill="{t["text"]}" letter-spacing="{-0.04 * 0.6 * F:.2f}">Hello, I'm <tspan font-family="{hf}" font-size="{0.672 * F:.1f}" font-weight="400" letter-spacing="{-0.01 * 0.672 * F:.2f}" fill="{t["text2"]}">Iqbal</tspan></text>
+<text x="{x0}" y="{role_y:.1f}" font-family="{hs}" font-size="{0.6 * F}" font-weight="500" fill="{t["text"]}" letter-spacing="{-0.04 * 0.6 * F:.2f}">Your</text>
+<rect x="{mx}" y="{bg_y:.1f}" width="{mw}" height="{bg_h:.1f}" fill="url(#hl)" clip-path="url(#mk)"/>
+<text x="{x0 + 1.449 * F:.1f}" y="{role_y:.1f}" font-family="{hf}" font-size="{em:.1f}" letter-spacing="{-0.02 * em:.2f}" fill="#121210">{ROLE}</text>
 {lines}
 
-<text x="56" y="404" font-family="{MONO}" font-size="13" fill="{t["text3"]}">↓ explore my work below</text>
-<text x="944" y="404" text-anchor="end" font-family="{MONO}" font-size="13" fill="{t["text3"]}">@{HANDLE}</text>
+<text x="{x0}" y="424" font-family="{hm}" font-size="13" fill="{t["text3"]}">↓ explore my work below</text>
+<text x="944" y="424" text-anchor="end" font-family="{hm}" font-size="13" fill="{t["text3"]}">@{HANDLE}</text>
 
 <g class="float">
 <rect x="696" y="44" width="260" height="323" rx="21" fill="{t["surface"]}" stroke="{t["line2"]}"/>
@@ -285,7 +344,7 @@ def button(label, file=None):
 def main():
     OUT.mkdir(exist_ok=True)
     for mode, t in THEMES.items():
-        write(f"hero-tagline-{mode}.svg", hero(t))
+        write(f"hero-title-{mode}.svg", hero(t))
         write(f"work-{mode}.svg", heading(t, "01", "Selected work", "Things I’ve", "designed & shipped"))
         write(f"stack-{mode}.svg", stack(t))
         write(f"contact-{mode}.svg", contact(t))
